@@ -1,18 +1,58 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
+import api from "../services/api";
+import TokenService from "../services/token.service";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 
 export default function CreatePost() {
-  const username = "mintra";
+  const navigate = useNavigate();
+  const user = TokenService.getUser();
 
-  const handleSubmit = (e) => {
+  const [form, setForm] = useState({
+    title: "",
+    summary: "",
+    content: "",
+  });
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: ส่งข้อมูลไป backend
-    alert("Post created (demo)");
+    if (loading) return;
+
+    if (!form.title || !form.summary || !form.content) {
+      Swal.fire("Error", "Please fill all fields", "error");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const res = await api.post("/post", form);
+
+      Swal.fire("Success", "Post created", "success").then(() => {
+        navigate(`/post/${res.data._id}`);
+      });
+    } catch (err) {
+      Swal.fire(
+        "Error",
+        err.response?.data?.message || "Create post failed",
+        "error"
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <>
-      <Navbar variant="owner" username={username} />
+      <Navbar variant="owner" username={user?.username} />
 
       <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-blue-500 p-6">
         <div className="max-w-3xl mx-auto bg-white rounded-xl shadow-md p-8 mt-6">
@@ -21,63 +61,36 @@ export default function CreatePost() {
           </h1>
 
           <form className="space-y-5" onSubmit={handleSubmit}>
-            <div>
-              <label className="block text-sm font-medium mb-1">Title</label>
-              <input
-                type="text"
-                className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                placeholder="Enter post title"
-              />
-            </div>
+            <input
+              name="title"
+              value={form.title}
+              onChange={handleChange}
+              placeholder="Title"
+              className="w-full border px-3 py-2 rounded"
+            />
 
-            <div>
-              <label className="block text-sm font-medium mb-1">Summary</label>
-              <input
-                type="text"
-                className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                placeholder="Short summary of the post"
-              />
-            </div>
+            <input
+              name="summary"
+              value={form.summary}
+              onChange={handleChange}
+              placeholder="Summary"
+              className="w-full border px-3 py-2 rounded"
+            />
 
-            <div>
-              <label className="block text-sm font-medium mb-1">Content</label>
-
-              {/* แถบเครื่องมือ (mock) */}
-              <div className="flex flex-wrap items-center gap-2 border border-b-0 rounded-t-md px-3 py-2 text-xs text-gray-600">
-                <button type="button" className="px-2 py-1 border rounded">
-                  B
-                </button>
-                <button type="button" className="px-2 py-1 border rounded">
-                  I
-                </button>
-                <button type="button" className="px-2 py-1 border rounded">
-                  U
-                </button>
-                <span className="ml-auto text-gray-500">Normal</span>
-              </div>
-
-              <textarea
-                rows={8}
-                className="w-full border rounded-b-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                placeholder="Write your content here..."
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Upload Image
-              </label>
-              <input
-                type="file"
-                className="w-full text-sm file:mr-3 file:px-4 file:py-2 file:border-0 file:rounded-md file:bg-indigo-600 file:text-white hover:file:bg-indigo-700"
-              />
-            </div>
+            <textarea
+              name="content"
+              rows={8}
+              value={form.content}
+              onChange={handleChange}
+              placeholder="Content"
+              className="w-full border px-3 py-2 rounded"
+            />
 
             <button
-              type="submit"
-              className="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-md"
+              disabled={loading}
+              className="w-full bg-indigo-600 text-white py-2 rounded"
             >
-              Create Post
+              {loading ? "Creating..." : "Create Post"}
             </button>
           </form>
         </div>

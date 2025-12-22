@@ -1,31 +1,44 @@
 import { Cookies } from "react-cookie";
 const cookie = new Cookies();
 
-const getAccessToken = () =>{
-    const user = getUser();
-    return user?.accessToken;
+const getUser = () => {
+  return cookie.get("user") || null;
 };
 
-const getUser = () =>{
-    const user = cookie.get("user");
-    return user;
+const getAccessToken = () => {
+  const user = getUser();
+  return user?.accessToken;
 };
 
-const removeuser = () =>{
-    cookie.remove("user", { path: "/" }); 
+const removeuser = () => {
+  cookie.remove("user", { path: "/" });
 };
 
 const setUser = (user) => {
-    cookie.set("user", JSON.stringify({id: user.id, username:user.username,accessToken: user.accessToken,}), {path:"/", expires: new Date(Date.now() + 86400), /// 24*60*60 = 1day
-        }
-    );
+  if (!user) {
+    removeuser();
+    return;
+  }
+
+  cookie.set(
+    "user",
+    JSON.stringify({
+      id: user.id,
+      username: user.username,
+      accessToken: user.accessToken,
+    }),
+    {
+      path: "/",
+      expires: new Date(Date.now() + 86400 * 1000), // 1 วัน
+    }
+  );
 };
 
 const TokenService = {
-    getAccessToken,
-    getUser,
-    setUser,
-    removeuser,
+  getUser,
+  getAccessToken,
+  setUser,
+  removeuser,
 };
 
 export default TokenService;

@@ -2,19 +2,36 @@
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import Post from "./Post";
+import PostService from "../services/post.service";
+import Swal from "sweetalert2";
+import { useEffect } from "react";
 
-export default function Home() {
+const Home = () => {
+  const [posts, setPosts] = useState([]);
   const navigate = useNavigate();
+  useEffect(() => {
+    const fetchAllPosts = async () => {
 
+    }
+    catch (err) {
+      Swal.fire({
+        title:"Home",
+        text: err.response?.data?.message || "Cannot fetch posts",
+        icon: "error",
+      });
+}
+  };
+  fetchAllPosts();
+}, []);
   return (
     <>
-      <Navbar />
-
-      {/* BACKGROUND GRADIENT */}
+      <Navbar
+        variant={userInfo ? "owner" : "guest"}
+        username={userInfo?.username}
+      />
       <div className="min-h-screen p-6 bg-gradient-to-br from-blue-500 via-purple-500 to-blue-600">
         <h1 className="text-xl font-bold mb-4 text-white">Home Page</h1>
-
-        {/* CARD 1 */}
         <div
           onClick={() => navigate("/post/1")}
           className="bg-white rounded-xl shadow-md p-4 mb-6 flex space-x-4 cursor-pointer hover:-translate-y-1 hover:shadow-xl transition"

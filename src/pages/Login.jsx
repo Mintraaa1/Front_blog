@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import AuthService from "../services/authentication.service";
+import { UserContext } from "../context/UserContext";
 
 export default function Login() {
   const navigate = useNavigate();
+  const { setUserInfo } = useContext(UserContext);
 
   const [user, setUser] = useState({
     username: "",
@@ -27,40 +29,31 @@ export default function Login() {
     if (loading) return;
 
     if (!user.username || !user.password) {
-      Swal.fire({
-        title: "Error",
-        text: "Username or Password cannot be empty!",
-        icon: "error",
-      });
+      Swal.fire("Error", "Username or Password cannot be empty!", "error");
       return;
     }
 
-    try {
-      setLoading(true);
+    setLoading(true);
 
-      const response = await AuthService.login(
-        user.username,
-        user.password
-      );
+    const response = await AuthService.login(
+      user.username,
+      user.password
+    );
 
-      if (response.status === 200) {
-        Swal.fire({
-          title: "Success",
-          text: "Login successful",
-          icon: "success",
-        }).then(() => {
-          navigate("/"); // ✅ ไปหน้า Home
-        });
-      }
-    } catch (err) {
-      Swal.fire({
-        title: "Error",
-        text: err.response?.data?.message || "Login failed",
-        icon: "error",
+    if (response.status === 200) {
+      // ✅ set context ให้ตรงกับที่อาจารย์ใช้
+      setUserInfo({
+        id: response.data.id,
+        username: response.data.username,
+        accessToken: response.data.token,
       });
-    } finally {
-      setLoading(false);
+
+      Swal.fire("Success", "Login successful", "success").then(() => {
+        navigate("/post/2"); 
+      });
     }
+
+    setLoading(false);
   };
 
   return (
